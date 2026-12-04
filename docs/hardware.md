@@ -58,6 +58,19 @@ Pin 1 high gives the chip address 001, where the AN2131 looks for large EEPROMs;
 a small one. With an empty chip the unit shows up as `0547:2131`, which is expected.
 Continue with "Make it permanent" in the [README](../README.md).
 
+## What is on the original chip
+
+No firmware: only the unit's identity. M-Audio's driver loads the real firmware over USB every time
+the unit is plugged in. Read from one unit's original 24LC02B:
+
+```
+b0 63 07 01 10 01 00 ff aa aa aa aa aa aa aa aa    then ff up to byte 255
+```
+
+`b0` tells the AN2131 that only an ID follows; `63 07 01 10` is the USB ID 0763:1001 and `01 00`
+the device version 0.01 (both low byte first). The rest is not used. A lost or broken original can be
+replaced by a 24LC02B programmed with these bytes.
+
 ## Undo
 
 Unplug, put the original chip back with the notch the same way. You then need M-Audio's driver again.
