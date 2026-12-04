@@ -1,8 +1,9 @@
 # Class-compliant firmware for the MIDISPORT 2x2
 
 Unofficial, open-source firmware that turns the original Midiman/M-Audio MIDISPORT 2x2 (1999,
-AN2131 chip) into a standard USB MIDI device. It starts from an EEPROM inside the unit, so the
-computer needs no driver. Without a computer the unit becomes a two-input MIDI merger.
+AN2131 chip) into a standard USB MIDI device, so the computer needs no driver. The firmware boots
+from a larger EEPROM chip that replaces the original one. Without a computer the unit becomes a MIDI
+merger and splitter: IN A and IN B are mixed and sent to both outputs (see the [manual](docs/manual.pdf)).
 
 Not made, endorsed or supported by M-Audio or inMusic. "MIDISPORT" is only used to say which
 hardware this is for. **No warranty: opening and modifying your unit is at your own risk.**
@@ -13,7 +14,7 @@ hardware this is for. **No warranty: opening and modifying your unit is at your 
 
 - Two MIDI inputs and outputs on anything that supports USB MIDI devices, without a driver
 - About 1.7 ms from computer to computer through two units and a MIDI cable
-- Merger: on a USB charger, IN A + IN B go to both outputs ([manual](docs/manual.pdf))
+- Merger and splitter: on a USB charger, IN A + IN B go to both outputs ([manual](docs/manual.pdf))
 - The breathing USB LED
 - Reversible: put the original chip back and the unit is as it was
 
