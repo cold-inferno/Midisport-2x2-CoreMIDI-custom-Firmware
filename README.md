@@ -25,7 +25,7 @@ Uno and keyboards. The tool refuses their USB IDs.
 
 ## The easy way: the web flasher
 
-**[Download flasher.html](https://github.com/cold-inferno/Midisport-2x2-CoreMIDI-custom-Firmware/releases/latest)** from the latest release. It is one file that works
+**[Download flasher.html](https://github.com/cold-inferno/Midisport-2x2-CoreMIDI-custom-Firmware/releases)** from the newest release. It is one file that works
 offline in **Chrome or Edge** on a computer: open it, connect, flash. It sets the unit's name, serial
 number and USB ID, saves backups, and refuses to flash when the chip is not modified.
 
