@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-2.0-only. Print to A4 for manual.pdf -->
+<html lang="en"><meta charset="utf-8"><title>2x2 USB MIDI interface: manual</title>
+<style>
+@page{size:A4;margin:13mm 14mm}
+*{box-sizing:border-box}
+body{font:9.6pt/1.38 "Helvetica Neue",Arial,sans-serif;color:#1b1b1b;margin:0 auto;max-width:182mm}
+header{background:#16324f;color:#fff;padding:5mm 7mm;margin-bottom:5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:20pt;margin:0;font-weight:700}header p{margin:1mm 0 0;font-size:9.6pt}
+main{columns:2;column-gap:8mm}
+h2{font-size:12pt;color:#16324f;margin:4mm 0 1.2mm;break-after:avoid}h2:first-child{margin-top:0}
+p{margin:0 0 1.8mm}ul,ol{margin:0 0 2mm;padding-left:5mm}li{margin-bottom:.7mm}
+table{border-collapse:collapse;width:100%;margin:1mm 0 2.5mm;font-size:9pt;break-inside:avoid}
+th,td{text-align:left;vertical-align:top;border-bottom:.2mm solid #aaa;padding:.9mm 1.5mm .9mm 0}
+figure{margin:1mm 0 2.5mm;break-inside:avoid}svg{width:100%;height:auto;display:block}
+.note{border-left:1mm solid #16324f;padding:.5mm 0 .5mm 2.5mm;margin:0 0 2.5mm;break-inside:avoid}
+footer{margin-top:5mm;border-top:.2mm solid #aaa;padding-top:2mm;font-size:8pt;color:#444}
+text{font-family:"Helvetica Neue",Arial,sans-serif}
+</style>
+<header><h1>2x2 USB MIDI interface</h1><p>Manual for the original MIDISPORT 2x2 with class-compliant firmware, 0.9 beta</p></header>
+<main>
+<h2>Introduction</h2>
+<p>Your MIDISPORT 2x2 now carries its own open-source firmware. It is a standard USB MIDI device: connect it and play, there is no driver to install. Away from the computer it works as a MIDI merger.</p>
+<h2>Features</h2>
+<ul><li>Two MIDI inputs and two MIDI outputs, 32 channels each way</li><li>No driver, works with systems that support standard USB MIDI devices</li><li>Powered by USB</li><li>Standalone merger: two inputs to both outputs</li><li>MIDI Thru button</li><li>Activity light for every port</li></ul>
+<h2>Front and back panels</h2>
+<figure><svg viewBox="0 0 400 248" role="img" aria-label="Front panel: IN-A connector, four activity lights, USB/MIDI Thru button, USB light. Back panel: USB connector, OUT-A, IN-B, OUT-B.">
+<g fill="none" stroke="#1b1b1b" stroke-width="1.5"><rect x="24" y="22" width="352" height="78" rx="3"/><rect x="24" y="134" width="352" height="78" rx="3"/>
+<circle cx="78" cy="58" r="25"/><circle cx="318" cy="60" r="5"/><rect x="50" y="150" width="30" height="28"/><rect x="57" y="158" width="16" height="12"/>
+<circle cx="165" cy="164" r="24"/><circle cx="240" cy="164" r="24"/><circle cx="315" cy="164" r="24"/>
+<circle cx="140" cy="60" r="4.5"/><circle cx="164" cy="60" r="4.5"/><circle cx="188" cy="60" r="4.5"/><circle cx="212" cy="60" r="4.5"/></g>
+<circle cx="268" cy="60" r="14" fill="#777" stroke="#1b1b1b"/>
+<g fill="#1b1b1b"><g id="d"><circle cx="62" cy="58" r="2.4"/><circle cx="67" cy="69" r="2.4"/><circle cx="78" cy="74" r="2.4"/><circle cx="89" cy="69" r="2.4"/><circle cx="94" cy="58" r="2.4"/></g><use href="#d" x="87" y="106"/><use href="#d" x="162" y="106"/><use href="#d" x="237" y="106"/></g>
+<g font-size="9.5" text-anchor="middle" fill="#1b1b1b"><text x="78" y="95">IN-A</text><text x="136" y="46">IN-A</text><text x="164" y="82">OUT-A</text><text x="188" y="46">IN-B</text><text x="216" y="82">OUT-B</text><text x="268" y="36">in: USB, out: thru</text><text x="318" y="82">USB</text><text x="65" y="204">USB</text><text x="165" y="204">OUT-A</text><text x="240" y="204">IN-B</text><text x="315" y="204">OUT-B</text></g>
+<g font-size="13" font-weight="700" text-anchor="middle" fill="#16324f"><text x="78" y="16">1</text><text x="176" y="16">2</text><text x="268" y="16">3</text><text x="318" y="16">4</text><text x="65" y="232">5</text><text x="240" y="232">6</text></g>
+<g font-size="10" fill="#444"><text x="376" y="116" text-anchor="end">Front</text><text x="376" y="228" text-anchor="end">Back</text></g></svg></figure>
+<ol><li><b>IN-A</b>: first MIDI input.</li><li><b>Activity lights</b>: flash when MIDI passes through a port in interface or merger mode.</li><li><b>USB / MIDI Thru button</b>: <b>in</b> for interface and merger, <b>out</b> for thru.</li><li><b>USB light</b>: shows the mode, see the table.</li><li><b>USB</b>: to a computer or a USB charger.</li><li><b>OUT-A, IN-B, OUT-B</b>: first output, second input, second output.</li></ol>
+<h2>What it does when</h2>
+<table><tr><th>Connected to<th>Button<th>USB light<th>Mode
+<tr><td>Computer<td>in<td>breathes slowly<td>Interface
+<tr><td>Charger<td>in<td>double blink<td>Merger, after 3 s
+<tr><td>Either<td>out<td>no meaning<td>Thru</table>
+<p>The button is a plain switch that the firmware cannot see. The USB light therefore carries on as if it were in.</p>
+<h2>Getting started</h2>
+<ol><li>Press the button <b>in</b>.</li><li>Connect USB to the computer. The USB light starts to breathe.</li><li>Connect your instruments.</li><li>Choose the ports in your music software.</li></ol>
+<p>You can plug and unplug USB while the computer is on. On a Mac, Audio MIDI Setup (Window, Show MIDI Studio) shows the unit.</p>
+<h2>Connecting your instruments</h2>
+<ul><li><b>Keyboard</b>: its MIDI Out to IN-A.</li><li><b>Sound modules</b>: OUT-A and OUT-B to their MIDI In.</li><li><b>Second controller</b>, such as drum pads: its MIDI Out to IN-B.</li><li><b>Instruments with an editor</b> need both directions: one output and one input of the unit.</li></ul>
+<p>Clock and time code can come in on either input in interface mode. For the merger, connect the clock source to IN-A.</p>
+<h2>In your software</h2>
+<p>Look for a list of MIDI ports or devices in the settings. Your unit has <b>Port A</b> and <b>Port B</b>, each as an input and an output. Enable the ones you use. The port you choose for a track decides which connector it plays through.</p>
+<h2>Merger</h2>
+<p>Connect the unit to a USB charger or a powered hub with no computer, button in. After three seconds the USB light blinks twice, pauses, and repeats. Everything from IN-A and IN-B now goes to <b>both</b> outputs. Both inputs may use the same channel, such as two drum pads playing one sound module.</p>
+<table><tr><th>Message<th style="white-space:nowrap">IN-A<th style="white-space:nowrap">IN-B
+<tr><td>Notes, controllers, pitch bend, program change, SysEx<td>yes<td>yes
+<tr><td>Clock, start, stop, continue<td>yes<td>no
+<tr><td>Song position, song select, time code<td>yes<td>no
+<tr><td>Active sensing, reset<td>no<td>no</table>
+<ul><li>Messages are never mixed: each goes out whole, inputs taking turns. A long SysEx makes the other input wait.</li><li>If both inputs send more than one MIDI cable can carry, whole messages are dropped. Note-offs are kept as long as possible.</li><li>A message whose sender stops halfway is given up after 0.2 s (SysEx: 1 s).</li></ul>
+<div class="note">Once a computer has used the unit, it stays an interface until you unplug it. It does not turn into a merger when the computer sleeps or shuts down.</div>
+<h2>MIDI Thru</h2>
+<p>With the button <b>out</b>, IN-A is wired to OUT-A and IN-B to OUT-B, without merging. The computer cannot send or receive MIDI through the unit. Press the button in to go back.</p>
+<h2>If something does not work</h2>
+<table><tr><th>Problem<th>Try
+<tr><td>Computer sees the unit, no MIDI<td>Button in. Check that Out goes to In, and the MIDI channel.
+<tr><td>Activity lights dark<td>Button in. In the software, is the right port enabled?
+<tr><td>USB light off on a computer<td>Other cable or USB port. Unplug, wait 5 s, plug in.
+<tr><td>No merger<td>Unplug and use a charger, not a computer. Wait 3 s.
+<tr><td>No clock from merger<td>Clock must come in on IN-A.
+<tr><td>Doubled notes<td>MIDI loop: turn off the instrument's echo, or Local Control.
+<tr><td>Notes wait during a large SysEx<td>macOS sends the ports in turn. Wait for it to finish.
+<tr><td>Nothing at all after flashing<td>See "Make it permanent" in the README.</table>
+<h2>Specifications</h2>
+<table><tr><td>USB<td>1.1 full speed, MIDI class 1.0, USB powered, up to 100 mA declared
+<tr><td>MIDI<td>2 in, 2 out, 5-pin DIN, 31,250 baud
+<tr><td>Measured delay<td>computer, unit, MIDI cable, second unit, computer: 1.7 ms typical. The merger adds about 0.5 ms.
+<tr><td>Tested on<td>macOS 15. Recognised by an iPhone. Windows and Linux: not tested.</table>
+</main>
+<footer>Unofficial; not made, endorsed or supported by M-Audio or inMusic. The name MIDISPORT belongs to its owner. No warranty. Free software under the GNU General Public License, version 2; based on ezusbmidi, copyright 2001 Lars Doelle.</footer>
+</html>

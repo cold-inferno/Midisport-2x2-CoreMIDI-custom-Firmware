@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>MIDI 2x2 flasher</title>
+<style>
+  :root { color-scheme: light dark; --line: #8886; --accent: #b3261e; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { margin: 0; } h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+  section { border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+  button, input, select { font: inherit; padding: .4rem .7rem; }
+  button.main { background: var(--accent); color: #fff; border: 0; border-radius: 6px; }
+  button:disabled { opacity: .4; }
+  label { display: block; margin: .6rem 0 0; } label.field span { display: inline-block; width: 9rem; }
+  .help { display: block; margin: .1rem 0 .4rem 9rem; font-size: .85rem; opacity: .75; }
+  details { margin: .5rem 0; }
+  table.ids { border-collapse: collapse; font-size: .85rem; margin: .5rem 0; }
+  table.ids td, table.ids th { border-top: 1px solid var(--line); padding: .3rem .4rem; text-align: left; vertical-align: top; }
+  table.ids td:first-child { font-family: ui-monospace, monospace; white-space: nowrap; } summary { cursor: pointer; }
+  p { margin: .4rem 0; } small { opacity: .75; }
+  #status { font-weight: 600; white-space: pre-wrap; min-height: 1.5em; }
+  #status.bad { color: #d33; } #status.good { color: #2a8a3a; }
+  progress { width: 100%; } [hidden] { display: none !important; }
+</style>
+<h1>MIDI 2x2 flasher</h1>
+<p>Firmware for the <b>original MIDISPORT 2x2</b>. Not for other models. Not made or supported by M-Audio.</p>
+<p id="unsupported" hidden><b>This browser cannot do this.</b> Use Chrome or Edge on a computer.</p>
+
+<section>
+  <h2>1. Connect</h2>
+  <p>Plug in only the unit you want to change. Close programs that use it (Ableton, editors), click
+    Connect and choose it in the pop-up. This changes nothing yet.</p>
+  <details><summary>My unit is not in the list</summary>
+    <label><input type="checkbox" id="blank"> My chip is replaced and still empty, or a write was
+      interrupted (shows up as <code>0547:2131</code>, sometimes without a name).
+      Other devices with the same chip can look the same: choose only your 2x2.</label>
+    <label class="field"><span>Its USB ID</span><input id="ownid" placeholder="1234:abcd" size="10"></label>
+    <small class="help">Only if you flashed it with a custom USB ID earlier. Type that ID here.</small>
+  </details>
+  <button class="main" id="connect">Connect…</button>
+  <p id="unit"></p>
+</section>
+
+<section>
+  <h2>2. Name it</h2>
+  <p>What your computer and music programs will call the unit. Used by Try and Flash.</p>
+  <label class="field"><span>Name</span><input id="product" maxlength="20" value="MIDI 2x2"></label>
+  <small class="help">Shown in Audio MIDI Setup and in your programs, followed by "Port A" and "Port B".
+    Up to 20 characters, no accents.</small>
+  <label class="field"><span>Serial number</span><input id="serial" maxlength="8"></label>
+  <small class="help">Lets the computer tell two units apart and remember each one's settings. Give every
+    unit its own; up to 8 letters and digits. A random one is filled in.</small>
+  <details><summary>Advanced (most people can skip this)</summary>
+    <label class="field"><span>Manufacturer</span><input id="manufacturer" maxlength="16" value="DIY"></label>
+    <small class="help">Shown in Audio MIDI Setup and system information. Up to 16 characters.</small>
+    <label class="field"><span>USB ID</span><select id="idchoice">
+      <option value="0763:1003">0763:1003 – standard</option>
+      <option value="1209:0001">1209:0001 – test ID, private use only</option>
+      <option value="custom">Custom…</option></select></label>
+    <small class="help">Two numbers a computer uses to recognise a kind of device: the maker's, then the
+      product's. Changing the name above does not need this. Leave it as it is unless you know you need
+      another one.</small>
+    <label class="field" id="customrow" hidden><span>Custom USB ID</span><input id="custom" placeholder="1234:abcd" size="10"></label>
+    <small id="customnote" hidden>At your own risk: an ID that belongs to another product can make a computer load the wrong
+      driver. Write the ID down; you need it to connect again.</small>
+    <details><summary>Which USB ID should I use?</summary>
+      <p>The first four characters are the maker's number, the last four the product's. This firmware
+        needs no driver on any of them, but a computer may react to IDs it already knows.</p>
+      <table class="ids">
+        <tr><th>USB ID</th><th>What it is</th><th>Use it?</th></tr>
+        <tr><td>0763:1003</td><td>M-Audio's maker number, as on the unit itself, with a product number the
+          original firmware does not use. Not known to be used by an M-Audio product, but M-Audio's list is not public.</td>
+          <td>Yes: the standard choice</td></tr>
+        <tr><td>1209:0001</td><td>Test ID of pid.codes, a group that gives IDs to open-source projects</td>
+          <td>Only for your own units. Never share firmware files made with it.</td></tr>
+        <tr><td>0763:1001</td><td>An original 2x2 with its original chip</td>
+          <td>No, blocked: M-Audio's driver would load the original firmware over it</td></tr>
+        <tr><td>0763:1002</td><td>An original 2x2 once M-Audio's driver has loaded its firmware</td>
+          <td>No, blocked: computers would expect the original firmware</td></tr>
+        <tr><td>0547:2131</td><td>The chip's own ID when its EEPROM is empty; shared by many other devices</td>
+          <td>No, blocked</td></tr>
+        <tr><td>0000, FFFF</td><td>Not valid as a maker or product number</td><td>No, blocked</td></tr>
+        <tr><td><i>other</i></td><td>Probably belongs to another product</td>
+          <td>Only if you know it is free. A computer may load that product's driver.</td></tr>
+      </table>
+      <p>This page finds units with 1209:0001 and 0763:1003 by itself. For any other ID, write it down: you
+        need it to connect the unit here again (step 1).</p>
+    </details>
+    <label>Use an image file instead <input type="file" id="file" accept=".bin"></label>
+    <small class="help" style="margin-left:0">For putting back a backup saved with this page. A file keeps
+      its own name, serial number and USB ID: the fields above are then ignored.</small>
+  </details>
+</section>
+
+<section>
+  <h2>3. Try it</h2>
+  <p>Runs the firmware from memory, so you can check it before opening the unit. The unit disappears for a
+    moment and comes back with the name from step 2. Unplugging it undoes everything.</p>
+  <button id="try" disabled>Try</button>
+</section>
+
+<section>
+  <h2>4. Make it permanent</h2>
+  <p>Only after the chip is replaced and rewired (see the modification guide). Takes under a minute.</p>
+  <p><b>Save a backup</b> copies what is on the chip now into a file in your downloads. An empty chip
+    gives a file of 32768 bytes; that is normal. <b>Flash</b> writes the firmware with the name above to
+    the chip and checks it twice. Afterwards unplug the unit and plug it in again.</p>
+  <button id="backup" disabled>Save a backup</button>
+  <button class="main" id="flash" disabled>Flash…</button>
+</section>
+
+<progress id="bar" max="1" value="0" hidden></progress>
+<p id="status" role="status"></p>
+
+<script>
+/*DATA*/
+/*CORE*/
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  let unit = null, busy = false;
+
+  const say = (text, kind = "") => { $("status").textContent = text; $("status").className = kind; };
+  const bar = x => { $("bar").hidden = false; $("bar").value = x; };
+  function update() {
+    $("connect").disabled = busy || !navigator.usb;
+    for (const id of ["try", "backup", "flash"]) $(id).disabled = busy || !unit;
+    $("unit").textContent = unit ? "Connected: " + (unit.device.productName || "unit without a name") + " (" + unit.id + ")" : "";
+  }
+  function button(id, work) {
+    $(id).addEventListener("click", async () => {
+      if (busy) return;
+      busy = true; say(""); update();
+      try { await work(); }
+      catch (e) {
+        if (e.name === "NotFoundError") say("No unit was chosen.");
+        else if (e.name === "SecurityError" || e.name === "NetworkError")
+          say("The browser lost the unit or may not open it. Unplug it, plug it in and connect again.\n(" + e.message + ")", "bad");
+        else say(e.message, "bad");
+      }
+      busy = false; $("bar").hidden = true; update();
+    });
+  }
+  async function image() {
+    const file = $("file").files[0];
+    if (file) {
+      const img = new Uint8Array(await file.arrayBuffer()), u = unpack(img);
+      if (u.size !== img.length || !isOurFirmware(memoryOf(u.records))) throw Error("This file is not firmware for this unit.");
+      return img;
+    }
+    return makeImage({id: $("idchoice").value === "custom" ? $("custom").value.trim() : $("idchoice").value,
+      manufacturer: $("manufacturer").value, product: $("product").value, serial: $("serial").value});
+  }
+
+  button("connect", async () => {
+    const ids = [...STOCK, ...OURS], own = $("ownid").value.trim().toLowerCase();
+    if ($("blank").checked) ids.push(BLANK);
+    if (own) {
+      if (!/^[0-9a-f]{4}:[0-9a-f]{4}$/.test(own)) throw Error("A USB ID looks like 1234:abcd.");
+      ids.push(own);
+    }
+    const filters = ids.map(id => { const [v, p] = id.split(":").map(s => parseInt(s, 16)); return {vendorId: v, productId: p}; });
+    const device = await navigator.usb.requestDevice({filters});
+    unit = null;
+    const next = new Unit(device);
+    await next.open();
+    unit = next;
+    say("Connected.", "good");
+  });
+  button("try", async () => {
+    const img = await image();
+    await unit.run(img);
+   
+    say("Running from memory as " + unpack(img).id + ". Unplug the unit to undo. To do more here, connect it again.", "good");
+  });
+  button("backup", async () => {
+    const eeprom = new Eeprom(unit);
+    await eeprom.check();
+    const all = await eeprom.read(EEPROM_SIZE, bar);
+    let data = all;
+    try { data = all.slice(0, unpack(all).size); } catch (e) { /* no image in it: keep everything */ }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data]));
+    a.download = "midi2x2-backup.bin";
+    a.click();
+    say("Backup saved in your downloads (" + data.length + " bytes). You can flash now, or unplug the unit and plug it in again.", "good");
+  });
+  button("flash", async () => {
+    const img = await image(), id = unpack(img).id;
+    if (!confirm("Overwrite the firmware in " + (unit.device.productName || "this unit") + "?\n\nNew USB ID: " + id +
+      "\nDo not unplug it until the page says it is done.")) { say("Nothing was written."); return; }
+    const eeprom = new Eeprom(unit);
+    await eeprom.check();
+    say("Writing. Do not unplug the unit.");
+    await eeprom.writeImage(img, bar);
+    say("Done: written and checked twice. Unplug the unit and plug it in again.", "good");
+  });
+
+  $("idchoice").addEventListener("change", () => {
+    $("customrow").hidden = $("customnote").hidden = $("idchoice").value !== "custom";
+  });
+  addEventListener("beforeunload", e => { if (busy) e.preventDefault(); });
+  const digits = crypto.getRandomValues(new Uint8Array(2));
+  $("serial").value = [...digits].map(x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+  if (navigator.usb) navigator.usb.addEventListener("disconnect", e => {
+    if (unit && e.device === unit.device) { unit = null; update(); }
+  });
+  else $("unsupported").hidden = false;
+  update();
+}
+</script>
+</html>
