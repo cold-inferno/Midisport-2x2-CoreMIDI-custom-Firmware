@@ -30,8 +30,8 @@ then try or flash. It sets the unit's name, serial number and USB ID, saves back
 to flash when the chip is not modified. Build it with `make flasher` in `firmware/` (the result
 is `build/flasher.html`). The rest of this page is the command-line way.
 
-Tested in Chrome on macOS, on one modified unit: backup, flashing and running from memory. Not yet
-tested on an unmodified unit or a blank chip. On Windows the unit may first need the WinUSB driver.
+Tested in Chrome on macOS: a new unit flashed from an empty chip, and backup, reflashing and running
+from memory on a modified one. Not tested on Windows or Linux. On Windows the unit may first need the WinUSB driver.
 
 ## Try it without opening the unit
 
@@ -95,7 +95,7 @@ Everything on two units, on one Mac (M2, macOS 15).
 | iPhone | recognised, not tested further |
 | Windows, Linux, long sleep, MIDI arriving while the computer sleeps | **not tested** |
 | Interrupted EEPROM write | simulated only |
-| Web flasher, Chrome on macOS | backup and flash of a modified unit; blank chip simulated only |
+| Web flasher, Chrome on macOS | empty chip to working unit; backup and reflash of a modified one |
 
 ## Known limits
 
