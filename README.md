@@ -5,6 +5,8 @@ AN2131 chip) into a standard USB MIDI device, so the computer needs no driver. T
 from a larger EEPROM chip that replaces the original one. Without a computer the unit becomes a MIDI
 merger and splitter: IN A and IN B are mixed and sent to both outputs (see the [manual](docs/manual.pdf)).
 
+![The original chip and the 24LC256 that replaces it](docs/photos/chips.jpg)
+
 Not made, endorsed or supported by M-Audio or inMusic. "MIDISPORT" is only used to say which
 hardware this is for. **No warranty: opening and modifying your unit is at your own risk.**
 
