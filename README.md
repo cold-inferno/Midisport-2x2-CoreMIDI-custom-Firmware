@@ -7,7 +7,7 @@ computer needs no driver. Without a computer the unit becomes a two-input MIDI m
 Not made, endorsed or supported by M-Audio or inMusic. "MIDISPORT" is only used to say which
 hardware this is for. **No warranty: opening and modifying your unit is at your own risk.**
 
-**Status: beta.** It runs daily on two units. Please read "What was tested" first.
+**Status: beta.** It runs on three units. Please read "What was tested" first.
 
 ## What you get
 
@@ -25,10 +25,17 @@ Uno and keyboards. The tool refuses their USB IDs.
 
 ## The easy way: the web flasher
 
-`flasher.html` is one file that works offline in **Chrome or Edge** on a computer. Open it, connect,
-then try or flash. It sets the unit's name, serial number and USB ID, saves backups, and refuses
-to flash when the chip is not modified. Build it with `make flasher` in `firmware/` (the result
-is `build/flasher.html`). The rest of this page is the command-line way.
+**[Download flasher.html](https://github.com/cold-inferno/Midisport-2x2-CoreMIDI-custom-Firmware/releases/latest)** from the latest release. It is one file that works
+offline in **Chrome or Edge** on a computer: open it, connect, flash. It sets the unit's name, serial
+number and USB ID, saves backups, and refuses to flash when the chip is not modified.
+
+1. Do the [modification](docs/hardware.md): a 24LC256 in the EEPROM socket, with one pin rewired.
+2. Open `flasher.html`, click Connect and choose **AN2131 EZUSB Microcontroller** (the unit with
+   its new, empty chip).
+3. Choose a name, click Flash, then unplug the unit and plug it in again.
+
+To build the page yourself: `make flasher` in `firmware/` gives `build/flasher.html`.
+The rest of this page is the command-line way.
 
 Tested in Chrome on macOS: a new unit flashed from an empty chip, and backup, reflashing and running
 from memory on a modified one. Not tested on Windows or Linux. On Windows the unit may first need the WinUSB driver.
@@ -84,7 +91,8 @@ with any ID, but a computer may react to IDs it already knows:
 
 ## What was tested
 
-Everything on two units, on one Mac (M2, macOS 15).
+Everything on two units, on one Mac (M2, macOS 15); a third unit flashed from an empty chip with the
+web flasher passed the loopback test.
 
 | | |
 |---|---|
