@@ -132,7 +132,7 @@ if (typeof document !== "undefined") {
   function update() {
     $("connect").disabled = busy || !navigator.usb;
     for (const id of ["try", "backup", "flash"]) $(id).disabled = busy || !unit;
-    $("unit").textContent = unit ? "Connected: " + (unit.device.productName || "unit without a name") + " (" + unit.id + ")" : "";
+    $("unit").textContent = unit ? "Connected: " + (unit.device.productName || (unit.id === BLANK ? "AN2131 EZUSB Microcontroller" : "unit without a name")) + " (" + unit.id + ")" : "";
   }
   function button(id, work) {
     $(id).addEventListener("click", async () => {
@@ -195,7 +195,7 @@ if (typeof document !== "undefined") {
   });
   button("flash", async () => {
     const img = await image(), id = unpack(img).id;
-    if (!confirm("Overwrite the firmware in " + (unit.device.productName || "this unit") + "?\n\nNew USB ID: " + id +
+    if (!confirm("Overwrite the firmware in " + (unit.device.productName || (unit.id === BLANK ? "the empty unit" : "this unit")) + "?\n\nNew USB ID: " + id +
       "\nDo not unplug it until the page says it is done.")) { say("Nothing was written."); return; }
     const eeprom = new Eeprom(unit);
     await eeprom.check();
