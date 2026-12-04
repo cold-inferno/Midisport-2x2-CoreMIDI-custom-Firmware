@@ -25,16 +25,20 @@
 </style>
 <h1>MIDI 2x2 flasher</h1>
 <p>Firmware for the <b>original MIDISPORT 2x2</b>. Not for other models. Not made or supported by M-Audio.</p>
+<p>How it goes: replace the unit's small EEPROM chip as the <a href="https://github.com/cold-inferno/Midisport-2x2-CoreMIDI-custom-Firmware/blob/main/docs/hardware.md">modification guide</a>
+  shows, then connect and flash it here. Want to hear it first? An unmodified unit can run the firmware
+  from memory: see "Try it" at the bottom.</p>
 <p id="unsupported" hidden><b>This browser cannot do this.</b> Use Chrome or Edge on a computer.</p>
 
 <section>
   <h2>1. Connect</h2>
   <p>Plug in only the unit you want to change. Close programs that use it (Ableton, editors), click
     Connect and choose it in the pop-up. This changes nothing yet.</p>
+  <p>With the new, empty chip the unit no longer calls itself a MIDISPORT: it shows up <b>without a
+    name</b>, as <code>0547:2131</code>. That is expected. Other gadgets with the same chip can look the
+    same, so unplug them if you are not sure. No driver is needed on a Mac; on Windows the unit may
+    first need the WinUSB driver.</p>
   <details><summary>My unit is not in the list</summary>
-    <label><input type="checkbox" id="blank"> My chip is replaced and still empty, or a write was
-      interrupted (shows up as <code>0547:2131</code>, sometimes without a name).
-      Other devices with the same chip can look the same: choose only your 2x2.</label>
     <label class="field"><span>Its USB ID</span><input id="ownid" placeholder="1234:abcd" size="10"></label>
     <small class="help">Only if you flashed it with a custom USB ID earlier. Type that ID here.</small>
   </details>
@@ -44,7 +48,7 @@
 
 <section>
   <h2>2. Name it</h2>
-  <p>What your computer and music programs will call the unit. Used by Try and Flash.</p>
+  <p>What your computer and music programs will call the unit.</p>
   <label class="field"><span>Name</span><input id="product" maxlength="20" value="MIDI 2x2"></label>
   <small class="help">Shown in Audio MIDI Setup and in your programs, followed by "Port A" and "Port B".
     Up to 20 characters, no accents.</small>
@@ -94,20 +98,20 @@
 </section>
 
 <section>
-  <h2>3. Try it</h2>
-  <p>Runs the firmware from memory, so you can check it before opening the unit. The unit disappears for a
-    moment and comes back with the name from step 2. Unplugging it undoes everything.</p>
-  <button id="try" disabled>Try</button>
+  <h2>3. Flash</h2>
+  <p>Writes the firmware with the name above to the new chip and checks it twice. Takes under a minute.
+    Afterwards unplug the unit and plug it in again: it shows up with its new name.</p>
+  <button class="main" id="flash" disabled>Flash…</button>
 </section>
 
 <section>
-  <h2>4. Make it permanent</h2>
-  <p>Only after the chip is replaced and rewired (see the modification guide). Takes under a minute.</p>
-  <p><b>Save a backup</b> copies what is on the chip now into a file in your downloads. An empty chip
-    gives a file of 32768 bytes; that is normal. <b>Flash</b> writes the firmware with the name above to
-    the chip and checks it twice. Afterwards unplug the unit and plug it in again.</p>
+  <h2>Other tools</h2>
+  <p><b>Try it</b> runs the firmware from memory, so you can hear it before opening the unit. The unit
+    disappears for a moment and comes back with the name from step 2. Unplugging it undoes everything.</p>
+  <button id="try" disabled>Try</button>
+  <p><b>Save a backup</b> copies the firmware on an already modified chip into a file in your downloads,
+    for example before renaming the unit. It can be put back with "Use an image file" under Advanced.</p>
   <button id="backup" disabled>Save a backup</button>
-  <button class="main" id="flash" disabled>Flash…</button>
 </section>
 
 <progress id="bar" max="1" value="0" hidden></progress>
@@ -155,8 +159,7 @@ if (typeof document !== "undefined") {
   }
 
   button("connect", async () => {
-    const ids = [...STOCK, ...OURS], own = $("ownid").value.trim().toLowerCase();
-    if ($("blank").checked) ids.push(BLANK);
+    const ids = [BLANK, ...STOCK, ...OURS], own = $("ownid").value.trim().toLowerCase();
     if (own) {
       if (!/^[0-9a-f]{4}:[0-9a-f]{4}$/.test(own)) throw Error("A USB ID looks like 1234:abcd.");
       ids.push(own);
@@ -167,7 +170,9 @@ if (typeof document !== "undefined") {
     const next = new Unit(device);
     await next.open();
     unit = next;
-    say("Connected.", "good");
+    if (unit.id === BLANK) say("Connected to a unit with an empty chip. Ready to flash (step 3).", "good");
+    else if (STOCK.includes(unit.id)) say("Connected to an unmodified unit. You can Try the firmware (Other tools); flashing needs the new chip first.", "good");
+    else say("Connected to a unit with this firmware. You can flash it again, for example with a new name.", "good");
   });
   button("try", async () => {
     const img = await image();
