@@ -8,25 +8,28 @@ const base = {id: "0763:1003", manufacturer: "DIY", product: "MIDI 2x2", serial:
 
 // An AN2131 that knows the I2C programs. Loses power after so many EEPROM page writes.
 class Fake {
-  constructor({id = "0763:1001", chip = true, kind = 2, power = 1e9, old = null, spoil = -1} = {}) {
+  constructor({id = "0763:1001", configured = true, chip = true, kind = 2, power = 1e9, old = null, spoil = -1} = {}) {
     [this.vendorId, this.productId] = id.split(":").map(x => parseInt(x, 16));
     this.ram = new Uint8Array(0x10000); this.rom = new Uint8Array(32768).fill(255);
     if (old) this.rom.set(old);
-    Object.assign(this, {chip, kind, power, spoil, opened: false, touched: 0, writes: 0, deviceClass: 0, configurations: []});
+    Object.assign(this, {chip, kind, power, spoil, opened: false, touched: 0, writes: 0, deviceClass: 0, configurations: [], configuration: null});
     this.looksLikeOurs();
+    if (configured) this.configuration = this.configurations[0];
   }
   looksLikeOurs() {
-    this.configurations = [{interfaces: [{alternates: [{interfaceClass: 1, interfaceSubclass: 3, endpoints:
+    this.configurations = [{configurationValue: 1, interfaces: [{alternates: [{interfaceClass: 1, interfaceSubclass: 3, endpoints:
       [{direction: "out", endpointNumber: 1, type: "bulk"}, {direction: "in", endpointNumber: 1, type: "bulk"}]}]}]}];
   }
   async open() { this.opened = true; }
+  async selectConfiguration(n) { assert.equal(n, 1); this.configuration = this.configurations[0]; }
+  configured() { if (!this.configuration) throw Error("The transfer was not allowed."); }
   async controlTransferIn(s, n) {
-    this.touched++;
+    this.touched++; this.configured();
     assert(s.requestType === "vendor" && s.recipient === "device" && s.request === 0xA0 && n <= 64);
     return {status: "ok", data: new DataView(this.ram.slice(s.value, s.value + n).buffer)};
   }
   async controlTransferOut(s, data) {
-    this.touched++; this.writes++;
+    this.touched++; this.writes++; this.configured();
     assert(s.request === 0xA0 && data.length <= 64);
     if (s.value === 0x7F92) { if (data[0] === 0 && this.ram[0x7F92] === 1) this.ram[0x7F92] = 0, this.execute(); else this.ram[0x7F92] = data[0]; }
     else { assert(this.ram[0x7F92] === 1, "write to a running CPU"); this.ram.set(data, s.value); }
@@ -82,14 +85,14 @@ const tests = {
       assert.throws(() => f.unpack(Uint8Array.from(bad)));
   },
   "try loads everything and writes no EEPROM": async () => {
-    const d = new Fake(), u = new f.Unit(d), img = f.makeImage(base);
+    const d = new Fake({configured: false}), u = new f.Unit(d), img = f.makeImage(base);
     await u.open(); await u.run(img);
     assert(d.started);
     for (const [a, x] of f.unpack(img).records) same(d.ram.slice(a, a + x.length), x);
     assert(d.rom.every(x => x === 255));
   },
   "flash, verify and backup": async () => {
-    const d = new Fake({id: "0547:2131"}), u = new f.Unit(d), e = new f.Eeprom(u), img = f.makeImage(base);
+    const d = new Fake({id: "0547:2131", configured: false}), u = new f.Unit(d), e = new f.Eeprom(u), img = f.makeImage(base);
     await u.open(); await e.check(); await e.writeImage(img);
     same(d.rom.slice(0, img.length), img);
     same(await e.read(32768), d.rom);

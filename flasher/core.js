@@ -96,6 +96,10 @@ class Unit {
 
   async open() {
     if (!this.device.opened) await this.device.open();
+    // A unit without a driver (empty or original chip) may not be configured yet, and Chrome only
+    // allows transfers to a configured device. Selecting its only configuration changes nothing in it.
+    if (!this.device.configuration && this.device.configurations.length === 1)
+      await this.device.selectConfiguration(this.device.configurations[0].configurationValue);
     if (STOCK.includes(this.id) || this.id === BLANK) return;
     // Any other ID: ask nothing unusual of it before it looks like our firmware from the outside…
     const d = this.device, bulk = [];
